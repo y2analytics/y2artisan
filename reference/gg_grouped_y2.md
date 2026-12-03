@@ -192,5 +192,5 @@ chart <- gg_grouped_y2(
   fills = c('orange', 'gray'),
   font_family = 'sans'
 )
-#> Error in ungroup(data): could not find function "ungroup"
+#> Error in gg_grouped_y2(fills = c("orange", "gray"), font_family = "sans"): object 'frequencies' not found
 ```
