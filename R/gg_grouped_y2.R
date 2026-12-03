@@ -77,16 +77,16 @@ gg_grouped_y2 <- function(
   y_max = 0, # auto-fills
   bar_spacing = 0.9
 ) {
-
-### Check fonts
+  ### Check fonts
   if (
     (stringr::str_detect(sysfonts::font_families(), font_family) %>% sum == 0)
   ) {
-    stop("The font you specified in the 'font_family' argument does not exist in your R session")
+    stop(
+      "The font you specified in the 'font_family' argument does not exist in your R session"
+    )
   }
 
-
-### Flags
+  ### Flags
   label <- result <- percent_label <- group_var <- NULL
   x_flag <- dplyr::enquo(x_var)
   y_flag <- dplyr::enquo(y_var)
@@ -95,26 +95,32 @@ gg_grouped_y2 <- function(
   direction <- rlang::arg_match(direction)
 
   ### Ungroup data
-  data <- ungroup(data)
+  data <- dplyr::ungroup(data)
 
-### Set defaults
+  ### Set defaults
   max_y_val <- data %>% dplyr::summarise(max(!!y_flag)) %>% as.numeric()
-  max_str_length <- data %>% dplyr::select(!!x_flag) %>% purrr::as_vector() %>% stringr::str_length() %>% max()
+  max_str_length <- data %>%
+    dplyr::select(!!x_flag) %>%
+    purrr::as_vector() %>%
+    stringr::str_length() %>%
+    max()
   str_add <- max_str_length * max_y_val / 1500
   y_max <- dplyr::case_when(
     y_max != 0 ~ y_max,
     # y_max == 0 & direction == 'horizontal' ~ (max_y_val + max_y_val/10 + str_add),
-    chart_width < 11 & direction == 'horizontal' ~  (max_y_val + (max_y_val / chart_width) * 2),
-    chart_height < 5.5 & direction == 'vertical' ~  (max_y_val + (max_y_val / (chart_height * 2)) * 2),
-    TRUE ~  (max_y_val + max_y_val / 10) #direction == 'vertical'
+    chart_width < 11 & direction == 'horizontal' ~ (max_y_val +
+      (max_y_val / chart_width) * 2),
+    chart_height < 5.5 & direction == 'vertical' ~ (max_y_val +
+      (max_y_val / (chart_height * 2)) * 2),
+    TRUE ~ (max_y_val + max_y_val / 10) #direction == 'vertical'
   )
   nudge <- dplyr::case_when(
     nudge != 0 ~ nudge,
-    TRUE ~ max_y_val/100
+    TRUE ~ max_y_val / 100
   )
   nudge_y <- dplyr::case_when(
     direction == 'horizontal' ~ 0.5,
-    direction == 'vertical' ~ (max_y_val/(max_y_val * 5)) * -1
+    direction == 'vertical' ~ (max_y_val / (max_y_val * 5)) * -1
   )
   nudge_x <- dplyr::case_when(
     direction == 'vertical' ~ 0.5, # places the percent_label in the middle of the bar for
@@ -131,15 +137,14 @@ gg_grouped_y2 <- function(
     TRUE ~ legend_rev
   )
 
-
-### Conditional chunks
-  cond_direction <- if(direction == 'horizontal'){
+  ### Conditional chunks
+  cond_direction <- if (direction == 'horizontal') {
     ggplot2::coord_flip()
-  } else{NULL}
+  } else {
+    NULL
+  }
 
-
-
-### Chart
+  ### Chart
   chart <- ggplot2::ggplot(
     data,
     ggplot2::aes(
@@ -173,7 +178,7 @@ gg_grouped_y2 <- function(
       guide = ggplot2::guide_legend(
         reverse = legend_rev,
         nrow = legend_nrow
-        ),
+      ),
       values = fills
     ) +
     ggplot2::scale_color_manual(
@@ -205,16 +210,18 @@ gg_grouped_y2 <- function(
       labels = function(x) stringr::str_c((round(x, 2)) * 100, '%')
     ) +
     ggplot2::scale_x_discrete(
-      labels = function(x) lapply(
-        strwrap_helper(
-          x,
-          width = label_length,
-          overwrite_breaks = overwrite_breaks,
-          simplify = FALSE
-        ),
-        paste,
-        collapse="\n"
-      )
+      labels = function(x) {
+        lapply(
+          strwrap_helper(
+            x,
+            width = label_length,
+            overwrite_breaks = overwrite_breaks,
+            simplify = FALSE
+          ),
+          paste,
+          collapse = "\n"
+        )
+      }
     ) +
     cond_direction
 }
